@@ -11,6 +11,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: python scripts/check_package.py
+      - run: python tests/test_review_edits.py
   installer:
     runs-on: ubuntu-latest
     strategy:

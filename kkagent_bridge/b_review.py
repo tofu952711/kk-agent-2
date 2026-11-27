@@ -57,7 +57,8 @@ def parse_review(text):
 def apply_review(results, review):
     final = copy.deepcopy(results)
     grouped = {i: [] for i in range(1, len(results) + 1)}
-    for edit in review["edits"]:
+    skipped = []
+    for number, edit in enumerate(review["edits"], 1):
         if not isinstance(edit, dict):
             raise RuntimeError("B复核修改项无效")
         index, old, new, reason = (edit.get(k) for k in ("segment_index", "old", "new", "reason"))
@@ -66,22 +67,40 @@ def apply_review(results, review):
             raise RuntimeError("B复核修改缺少有效段号、原文、新文或原因")
         original = results[index-1]["text"]
         if original.count(old) != 1:
-            raise RuntimeError(f"B第{index}段复核修改无法唯一匹配原文；草稿保留，未输出未核实修改")
+            skipped.append({"edit_index": number, "segment_index": index,
+                            "reason": "原文无法唯一定位，保留原文"})
+            continue
         # A validated no-op needs no replacement and must not reserve an edit span.
         if old == new:
             continue
         start = original.index(old)
-        grouped[index].append((start, start + len(old), new))
+        end = start + len(old)
+        if any(start < previous_end and previous_start < end
+               for previous_start, previous_end, _ in grouped[index]):
+            skipped.append({"edit_index": number, "segment_index": index,
+                            "reason": "与已采用的修改重叠，保留先前修改"})
+            continue
+        if not (original[:start] + new + original[end:]).strip():
+            skipped.append({"edit_index": number, "segment_index": index,
+                            "reason": "修改会清空正文，保留原文"})
+            continue
+        grouped[index].append((start, end, new))
     for index, result in enumerate(final, 1):
         spans = sorted(grouped[index])
-        if any(a[1] > b[0] for a, b in zip(spans, spans[1:])):
-            raise RuntimeError(f"B第{index}段复核修改互相重叠")
         original = result["text"]
         for start, end, new in reversed(spans):
             result["text"] = result["text"][:start] + new + result["text"][end:]
-        if not result["text"].strip():
-            raise RuntimeError(f"B第{index}段复核修改后正文为空，未应用")
+        if spans and not result["text"].strip():
+            result["text"] = original
+            skipped.extend({"segment_index": index, "reason": "组合修改会清空正文，保留原文"}
+                           for _ in spans)
+            spans = []
         result["reviewed"] = True
         result["review_edits"] = len(spans)
+        result["review_skipped_edits"] = sum(item["segment_index"] == index for item in skipped)
         result["draft_sha256"] = hashlib.sha256(original.encode("utf-8")).hexdigest()
+    review["applied_edits"] = sum(result["review_edits"] for result in final)
+    review["skipped_edits"] = skipped
+    if skipped:
+        print(f"[KKGO] 审核有{len(skipped)}处修改未采用，已保留对应原文并继续输出；详见review.json", flush=True)
     return final
