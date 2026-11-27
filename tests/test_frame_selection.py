@@ -131,6 +131,31 @@ class SelectionContractTests(unittest.TestCase):
         value["unmet_targets"] = ["产品"]
         self.assertFalse(self.parse(value)["joint_clear_frame"])
 
+    def test_extra_visible_categories_do_not_change_requested_targets(self):
+        value = response()
+        value["targets"] = ["模特", "产品"]
+        result = self.parse(value)
+        self.assertEqual(result["targets"], ["模特", "产品"])
+        self.assertIn("背景", result["selected_frames"][0]["clear_targets"])
+        self.assertEqual(result["reference_bindings"][1]["role"], "背景")
+        self.assertTrue(result["joint_clear_frame"])
+        self.assertEqual(result["unmet_targets"], [])
+
+    def test_extra_background_does_not_cover_missing_product(self):
+        value = response()
+        value["targets"] = ["模特", "产品"]
+        value["selected_frames"][0].update(visible_targets=["模特", "背景"], clear_targets=["模特", "背景"])
+        value["unmet_targets"] = ["产品"]
+        result = self.parse(value)
+        self.assertEqual(result["unmet_targets"], ["产品"])
+        self.assertFalse(result["joint_clear_frame"])
+
+    def test_unknown_coverage_category_still_rejected(self):
+        value = response()
+        value["selected_frames"][0]["visible_targets"].append("invalid")
+        with self.assertRaisesRegex(ValueError, "目标覆盖"):
+            self.parse(value)
+
     def test_complementary_frames_need_no_fabricated_joint_frame(self):
         value = response(3,frequent=True)
         value["selected_frames"][0].update(visible_targets=["模特", "背景"], clear_targets=["模特", "背景"])

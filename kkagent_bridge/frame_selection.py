@@ -59,6 +59,7 @@ confirmed_changes可以如实记录同场景切镜，但不能据此强行进入
 上方selected_frames只示意一项字段结构，实际按shot_analysis返回场景未变1张或场景切换2—5张。
 confirmed_changes项结构为{"before_candidate_id":"C010","after_candidate_id":"C011","reason":"前后真实画面显示景别突然切换"}。
 targets只可使用模特、背景、产品、主体。visible_targets是确实出现的目标，clear_targets为其中清楚可辨的目标。
+visible_targets、clear_targets和reference_bindings可附带targets之外实际出现的合法类别，不因此增加替换目标；覆盖统计仍只针对targets。
 reference_bindings只填写实际上传的slot，可一图多用；无上传则为空。没有产品不得编造产品。
 """
 
@@ -117,7 +118,7 @@ def parse_selection(text, candidates, slots):
         seen.add(cid)
         for name in ("visible_targets", "clear_targets"):
             values = item.get(name)
-            if (not isinstance(values, list) or any(not isinstance(t, str) or t not in targets for t in values)
+            if (not isinstance(values, list) or any(not isinstance(t, str) or t not in allowed for t in values)
                     or len(set(values)) != len(values)):
                 raise ValueError("抽帧AI目标覆盖说明无效")
         if not set(item["clear_targets"]).issubset(item["visible_targets"]):
@@ -132,7 +133,7 @@ def parse_selection(text, candidates, slots):
         raise ValueError("抽帧AI缺少上传素材职责")
     for binding in bindings:
         if (not isinstance(binding, dict) or type(binding.get("slot")) is not int or
-                binding["slot"] not in slots or binding.get("role") not in targets):
+                binding["slot"] not in slots or binding.get("role") not in allowed):
             raise ValueError("抽帧AI引用了不存在的上传图或职责")
     missing = set(targets) - set().union(*(set(i["clear_targets"]) for i in selected))
     if not isinstance(data.get("unmet_targets"), list) or set(data["unmet_targets"]) != missing:

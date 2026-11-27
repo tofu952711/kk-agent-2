@@ -1,5 +1,11 @@
 # kk agent 2
 
+## 0.2.23：兼容抽帧说明中的额外类别
+
+- 抽帧AI在可见目标、清晰目标和参考图职责中额外填写背景等合法类别时正常接受，不再因这些类别不在本次targets中而中断任务。
+- 本次替换目标保持原值，覆盖统计仍只针对targets；候选帧、上传图片编号及必要数据结构检查继续保留。
+- Linux下26项抽帧测试通过；最近失败记录中的4份额外类别响应回放通过。
+
 ## 0.2.22：审核修改容错
 
 - A/B链路应用审核修改时，原文无法唯一定位、修改范围重叠或修改会清空正文，保留对应原文并继续输出，其余可应用的修改正常执行。
@@ -42,7 +48,7 @@ git clone https://github.com/tofu952711/kk-agent-2.git ComfyUI-KKAgent-RunningHu
 /path/to/comfy-venv/bin/python ComfyUI-KKAgent-RunningHub/install.py --comfy-root /path/to/ComfyUI
 ```
 
-Alternatively unzip the `kk-agent-2-0.2.22-source-linux.zip` release into `custom_nodes/`. In the Manager git-URL installation flow, Manager installs `requirements.txt` and runs the `install.py` hook. The source hook does not run pip, does not require a bundle manifest or local wheels, and does not replace PyTorch/CUDA. It checks prerequisites, verifies existing model hashes and downloads only missing model assets from their original sources or SHA256-locked existing GitHub mirrors.
+Alternatively unzip the `kk-agent-2-0.2.23-source-linux.zip` release into `custom_nodes/`. In the Manager git-URL installation flow, Manager installs `requirements.txt` and runs the `install.py` hook. The source hook does not run pip, does not require a bundle manifest or local wheels, and does not replace PyTorch/CUDA. It checks prerequisites, verifies existing model hashes and downloads only missing model assets from their original sources or SHA256-locked existing GitHub mirrors.
 
 Install system FFmpeg/FFprobe before installing models. Existing bundled tools remain supported; explicit `KKGO_FFMPEG` and `KKGO_FFPROBE` executable paths take priority. There is no automatic apt/sudo or runtime package installation. Restart ComfyUI and refresh the webpage after installation/update.
 
