@@ -1,0 +1,4 @@
+# Python dependencies only; model assets are installed by install.py.
+# Keep ComfyUI-provided torch, numpy, Pillow, av, aiohttp and psutil unchanged.
+sherpa-onnx>=2.0.1,<3
+jsonschema>=4.26,<5

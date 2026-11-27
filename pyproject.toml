@@ -1,0 +1,19 @@
+[project]
+name = "kk-agent-2"
+version = "0.2.21"
+description = "kk agent 2: Linux video segmentation, asynchronous saving and parallel reverse prompting"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {file = "LICENSE"}
+dependencies = ["sherpa-onnx>=2.0.1,<3", "jsonschema>=4.26,<5"]
+classifiers = ["Operating System :: POSIX :: Linux"]
+
+[project.urls]
+Repository = "https://github.com/tofu952711/kk-agent-2"
+Documentation = "https://github.com/tofu952711/kk-agent-2#readme"
+"Bug Tracker" = "https://github.com/tofu952711/kk-agent-2/issues"
+
+[tool.comfy]
+PublisherId = "tofu952711"
+DisplayName = "kk agent 2"
+requires-comfyui = ">=0.45.0"
